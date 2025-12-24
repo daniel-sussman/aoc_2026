@@ -41,4 +41,23 @@ class Matrix(data: List<List<Char>>) {
         }
         return result
     }
+
+    fun rectangle(a: Pair<Int, Int>, b: Pair<Int, Int>): List<Char> {
+        val columns = if (a.first < b.first) (a.first..b.first) else (b.first..a.first)
+        val rows = if (a.second < b.second) (a.second..b.second) else (b.second..a.second)
+        return rows.flatMap { row ->
+            columns.map { column ->
+                this.get(row, column)!!
+            }
+        }
+    }
+
+    fun print() {
+        (0 until height).forEach { y ->
+            (0 until width).forEach { x ->
+                print(get(y, x))
+            }
+            println()
+        }
+    }
 }

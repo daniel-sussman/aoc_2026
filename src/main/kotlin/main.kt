@@ -1,6 +1,7 @@
 import solutions.DayEight
 import solutions.DayFive
 import solutions.DayFour
+import solutions.DayNine
 import solutions.DayOne
 import solutions.DaySeven
 import solutions.DaySix
@@ -40,4 +41,8 @@ fun main() {
     println("Day Eight A: " + fifteenthResult)
     val sixteenthResult = DayEight("8a.txt").second()
     println("Day Eight B: " + sixteenthResult)
+    val seventeenthResult = DayNine("9a.txt").first()
+    println("Day Nine A: " + seventeenthResult)
+    val eighteenthResult = DayNine("9a.txt").second()
+    println("Day Nine B: " + eighteenthResult)
 }

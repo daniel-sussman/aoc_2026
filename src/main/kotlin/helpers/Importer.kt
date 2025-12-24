@@ -118,5 +118,15 @@ class Importer {
                 }.toList()
             }
         }
+
+        fun extractCsvPairs(filepath: String): List<Pair<Long, Long>> {
+            val inputStream = ClassLoader.getSystemResourceAsStream(filepath) ?: throw IllegalArgumentException("File not found: $filepath")
+            return inputStream.bufferedReader().useLines { lines ->
+                lines.map { line ->
+                    val (x, y) = line.split(",").map(String::toLong)
+                    x to y
+                }.toList()
+            }
+        }
     }
 }
