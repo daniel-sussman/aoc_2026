@@ -34,12 +34,10 @@ class Importer {
             return result
         }
 
-        fun extractRows(filepath: String): List<List<Int>> {
+        fun extractStringRows(filepath: String): List<String> {
             val file = ClassLoader.getSystemResourceAsStream(filepath) ?: throw IllegalArgumentException("Cannot find $filepath")
             return file.bufferedReader().useLines { lines ->
-                lines.map { line ->
-                    line.toCharArray().map(Char::digitToInt)
-                }.toList()
+                lines.toList()
             }
         }
 

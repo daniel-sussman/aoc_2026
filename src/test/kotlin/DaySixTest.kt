@@ -5,16 +5,17 @@ import solutions.DaySix
 class DaySixTest {
     @Test
     fun partOneIsCorrect() {
-        assertEquals(4277556, DaySix("6t.txt").first())
-    }
-
-    @Test
-    fun partOneIsReallyCorrect() {
-        assertEquals(5346286649122, DaySix("6a.txt").first())
+        assertEquals("6", DaySix("6t.txt").first())
     }
 
     @Test
     fun partTwoIsCorrect() {
-        assertEquals(3263827, DaySix("6t.txt").second())
+        val refCoords = mapOf(
+            "1" to (11 to 20),
+            "2" to (10 to 22),
+            "3" to (12 to 20)
+        )
+        val refId = "7"
+        assertEquals("12,22", DaySix("6t.txt").second(refCoords, refId))
     }
 }

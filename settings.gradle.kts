@@ -1,1 +1,1 @@
-rootProject.name = "aoc_2025"
+rootProject.name = "aoc_2026"

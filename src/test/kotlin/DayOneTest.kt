@@ -5,16 +5,11 @@ import solutions.DayOne
 class DayOneTest {
     @Test
     fun partOneIsCorrect() {
-        assertEquals(3, DayOne("1t.txt").first())
-    }
-
-    @Test
-    fun partOneIsReallyCorrect() {
-        assertEquals(1064, DayOne("1a.txt").first())
+        assertEquals(186276, DayOne("1t.txt").first())
     }
 
     @Test
     fun partTwoIsCorrect() {
-        assertEquals(6, DayOne("1t.txt").second())
+        assertEquals(193050, DayOne("1t.txt").second())
     }
 }

@@ -2,56 +2,118 @@ package solutions
 
 import helpers.Importer
 
-class DayFive(filepath: String) {
-    private val data = Importer.extractText(filepath)
-    private var result = 0L
+sealed class Button(val seed: String) {
+    abstract fun compute(input: Int): Int
+    override fun toString() = seed
 
-    private val idRanges: List<LongRange>
-    private val ids: List<Long>
+    companion object {
+        operator fun invoke(seed: String): Button = when {
+            seed.contains("oct") -> Octal(seed)
+            seed.contains("bksp") -> Backspace(seed)
+            seed.contains("*") -> Multiply(seed)
+            seed.contains("/") -> Divide(seed)
+            seed.contains("->") -> Replace(seed)
+            seed.matches(Regex("""\[\d+\]""")) -> Digit(seed)
+            else -> throw Error("Unknown seed: $seed")
+        }
+    }
+}
+
+class Digit(seed: String): Button(seed) {
+    private val n = seed.trim('[', ']')
+
+    override fun compute(input: Int) = if (input == 0) n.toInt() else (input.toString() + n).toInt()
+}
+
+class Multiply(seed: String): Button(seed) {
+    private val factor = seed.trim('[', '*', ']').toInt()
+
+    override fun compute(input: Int) = input * factor
+}
+
+class Divide(seed: String): Button(seed) {
+    private val factor = seed.trim('[', '/', ']').toInt()
+
+    override fun compute(input: Int) = input / factor
+}
+
+
+class Replace(seed: String): Button(seed) {
+    private val data = seed.trim('[', ']').split("->")
+    private val a = data.first()
+    private val b = data.last()
+
+    override fun compute(input: Int) = input.toString().replace(a, b).toInt()
+}
+
+class Octal(seed: String): Button(seed) {
+
+    override fun compute(input: Int) = input.toOctal()
+
+    private fun Int.toOctal(): Int {
+        if (this == 0) return 0
+
+        var num = this
+        val sb = StringBuilder()
+
+        while (num > 0) {
+            sb.append(num % 8)
+            num /= 8
+        }
+        return sb.reverse().toString().toInt()
+    }
+}
+
+class Backspace(seed: String): Button(seed) {
+
+    override fun compute(input: Int): Int {
+        return if (input < 10) 0 else input.toString().dropLast(1).toInt()
+    }
+}
+
+class DayFive(filepath: String) {
+    private val data: List<Button>
+    private val visited: MutableSet<Int> = mutableSetOf(0)
 
     init {
-        val (idRanges, ids) = data.split("\n\n").map { it.split("\n") }
-        this.idRanges = idRanges.map { s ->
-            val (first, last) = s.split("-").map(String::toLong)
-            first..last
-        }
-        this.ids = ids.map(String::toLong)
+            val data = Importer.extractText(filepath)
+            this.data = data.split("\\s+".toRegex()).map { Button(it) }
     }
 
-    fun first(): Long {
-        ids.forEach ingredient@{ id ->
-            idRanges.forEach { range ->
-                if (id in range) {
-                    result++
-                    return@ingredient
-                }
+    fun first(): Int {
+        val obtainableNumbers = traverse(0, data, 3)
+
+        return obtainableNumbers.sum()
+    }
+
+    fun second(): Int {
+        traverseSafely(0, data)
+
+        return visited.sum()
+    }
+
+    private fun traverse(value: Int, buttons: List<Button>, presses: Int): Set<Int> {
+        if (presses == 0) return emptySet()
+
+        val result = mutableSetOf<Int>()
+        buttons.forEach { button ->
+            val v = button.compute(value)
+            if (v != value) {
+                result.add(v)
+                result.addAll(traverse(v, buttons, presses - 1))
             }
         }
-
         return result
     }
 
-    fun second(): Long {
-        val sortedRanges = idRanges.sortedBy(LongRange::first)
-        var l0 = 0L
-        var r0 = -1L
-        sortedRanges.forEach { range ->
-            val l1 = range.first
-            val r1 = range.last
+    private fun traverseSafely(value: Int, buttons: List<Button>) {
+        buttons.forEach { button ->
+            val v = button.compute(value)
 
-            if (l1 > r0) {
-                result += tallyRange(l0, r0)
-                l0 = l1
-                r0 = r1
-            } else {
-                if (r0 < r1) r0 = r1
+            if (v <= 9999 && !visited.contains(v)) {
+                visited.add(v)
+                traverseSafely(v, buttons)
             }
         }
-        result += tallyRange(l0, r0)
-        return result
-    }
-
-    private fun tallyRange(left: Long, right: Long): Long {
-        return right - left + 1L
     }
 }

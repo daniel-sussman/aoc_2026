@@ -1,80 +1,64 @@
 package solutions
 
 import helpers.Importer
+import kotlin.collections.set
 
-class DayTwo(filepath: String) {
-    private val data: List<String>
-    private var result = 0L
+class Waypoint(val color: Char) {
+    fun advanceTo(waypoint: Char) = with (SEQUENCE) {
+        if (color == waypoint) return 6
+
+        val here = indexOf(color)
+        indexOf(waypoint, here) - here
+    }
+
+    fun furthestWaypoint(waypoints: Set<Char>): Char? {
+        if (waypoints.contains(color)) return color
+
+        val here = SEQUENCE.indexOf(color)
+        for (i: Int in here until here + 5) {
+            val candidate = SEQUENCE[here + 5 - i]
+            if (waypoints.contains(candidate)) return candidate
+        }
+        return null
+    }
+
+    companion object {
+        const val SEQUENCE = "roygbvroygbv"
+    }
+}
+
+class DayTwo(filepath: String, testOverride: String? = null) {
+    private val data: String
+    private var currentWaypoint = Waypoint('r')
+    private var distance = 0
 
     init {
-        val data = Importer.extractCsv(filepath)
+        val data = testOverride ?: Importer.extractText(filepath)
         this.data = data
     }
 
-    fun first(): Long {
-        data.forEach { row ->
-            processRange(row)
+    fun first(): Int {
+        data.forEach { char ->
+            distance += currentWaypoint.advanceTo(char)
+            currentWaypoint = Waypoint(char)
         }
-        return result
+        return distance
     }
 
-    fun second(): Long {
-        data.forEach { row ->
-            trulyProcessRange(row)
+    fun second(): Int {
+        val waypoints = hashMapOf<Char, Int>()
+        data.forEach { w ->
+            waypoints[w] = waypoints[w]?.let { it + 1 } ?: 1
         }
-        return result
-    }
+        repeat(waypoints.values.sum()) {
+            val remaining = waypoints.filter { (_, v) -> v > 0 }.keys
+            val furthest = currentWaypoint.furthestWaypoint(remaining) ?: return distance
 
-    private fun processRange(range: String) {
-        val (first, last) = range.split("-").map(String::toLong)
-        (first..last).forEach { number ->
-            if (isInvalid(number)) {
-                result += number
-            }
-        }
-    }
-
-    private fun trulyProcessRange(range: String) {
-        val (first, last) = range.split("-").map(String::toLong)
-        (first..last).forEach { number ->
-            if (isTrulyInvalid(number)) {
-                result += number
-            }
-        }
-    }
-
-    private fun isInvalid(number: Long): Boolean {
-        val nString = number.toString()
-        if (nString.length % 2 == 0) {
-            return nString.substring(0, nString.length / 2) == nString.substring(nString.length / 2)
+            distance += currentWaypoint.advanceTo(furthest)
+            currentWaypoint = Waypoint(furthest)
+            waypoints[furthest] = waypoints[furthest]?.minus(1) ?: 0
         }
 
-        return false
-    }
-
-    private fun isTrulyInvalid(number: Long): Boolean {
-        val numberString = number.toString()
-        if (numberString.length < 2) return false
-
-        var unit = numberString.first().toString()
-        var lastGuess = false
-        var i = 0
-        var step = 1
-
-        while (i + step <= numberString.length) {
-            val j = i + step
-            val sample = numberString.substring(i, j)
-            if (unit != sample) {
-                lastGuess = false
-                unit = numberString.substring(0, i + 1)
-                step = unit.length
-                i++
-            } else {
-                lastGuess = true
-                i += step
-            }
-        }
-
-        return lastGuess && numberString.length % step == 0
+        return distance
     }
 }
