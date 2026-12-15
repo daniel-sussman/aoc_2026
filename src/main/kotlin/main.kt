@@ -29,4 +29,6 @@ fun main() {
     println("Day Seven A: " + thirteenResult)
     val fourteenthResult = DaySeven("7a.txt").second()
     println("Day Seven B: " + fourteenthResult)
+    val fifteenthResult = DayEight("8a.txt").first()
+    println("Day Eight A: " + fifteenthResult)
 }
