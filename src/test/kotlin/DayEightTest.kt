@@ -8,8 +8,8 @@ class DayEightTest {
         assertEquals("dceacbed", DayEight("8t.txt").first())
     }
 
-//    @Test
-//    fun partTwoIsCorrect() {
-//        assertEquals("12,22", DaySix("6t.txt").second())
-//    }
+    @Test
+    fun partTwoIsCorrect() {
+        assertEquals("edebcaac", DayEight("8t.txt").second())
+    }
 }
